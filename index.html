@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A11y Steroid — Contrast, palette fixes, ARIA checklist and heading audit</title>
+<meta name="description" content="Check WCAG colour contrast, get accessible palette fixes, work an ARIA checklist, and audit heading order in pasted HTML.">
+<style>
+:root{--accent:#065f46;--accent2:#0e7490;--ink:#17202b;--muted:#5b6b7d;--bg:#f4f6fb;--card:#fff;--line:#dbe3ee;--ok:#137a4a;--bad:#b42318;--warn:#9a6700;--radius:16px}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+a{color:var(--accent)}.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;background:#fff;padding:8px 12px;z-index:9;border-radius:8px}
+header{background:linear-gradient(120deg,var(--accent),var(--accent2));color:#fff;padding:28px 20px 34px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}header .wrap{padding:0}
+.eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:12px;font-weight:800;opacity:.92}
+h1{margin:6px 0 6px;font-size:clamp(30px,5vw,48px);line-height:1.05}header p{margin:0;max-width:760px;font-size:17px;opacity:.96}
+main{padding:20px 0 44px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:0 8px 24px rgba(20,35,60,.06);min-width:0}
+.card h2{margin:0 0 6px;font-size:20px}.card h3{margin:16px 0 6px;font-size:16px}.muted{color:var(--muted)}.small{font-size:13px}
+label{display:block;font-weight:650;margin:12px 0 4px}input,select,textarea{width:100%;padding:10px 11px;border:1px solid #b9c6d8;border-radius:10px;background:#fff;color:var(--ink);font:inherit}
+input[type=color]{height:44px;padding:4px}input[type=range]{padding:0}textarea{min-height:110px;resize:vertical}textarea.code,pre,code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:#101827;color:#e8eef8;border-radius:12px;padding:14px;overflow:auto;white-space:pre-wrap;word-break:break-word;font-size:13px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1 1 130px}.row .shrink{flex:0 1 auto}
+button,.btn{display:inline-flex;justify-content:center;align-items:center;gap:6px;border:0;border-radius:11px;padding:10px 14px;background:var(--accent);color:#fff;font-weight:750;cursor:pointer;font:inherit;text-decoration:none}
+button.secondary{background:#e8eef7;color:var(--ink);border:1px solid var(--line)}button.danger{background:#fee4e2;color:#7a271a}
+button:hover{filter:brightness(1.06)}:focus-visible{outline:3px solid #f5b301;outline-offset:2px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}.toolbar button{flex:0 1 auto}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:12px 0}
+.kpi{background:#f7f9fd;border:1px solid var(--line);border-radius:12px;padding:12px}.kpi b{display:block;font-size:22px}.kpi span{color:var(--muted);font-size:13px}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;background:#e8eef7;font-size:12px;font-weight:750;margin:2px}
+.pill.ok{background:#dcfae6;color:#05603a}.pill.bad{background:#fee4e2;color:#912018}.pill.warn{background:#fef0c7;color:#93370d}
+.bar{height:12px;background:#e8eef7;border-radius:999px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.item{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;background:#fbfcfe}
+.check{display:flex;gap:10px;align-items:flex-start;margin:10px 0;font-weight:550}.check input{width:auto;margin-top:4px}
+footer{color:var(--muted);padding:22px 0 34px;font-size:14px}
+@media(max-width:640px){header{padding:22px 14px}main .wrap{padding:0 10px}.card{padding:14px}button{min-height:44px}}
+</style></head><body>
+<a class="skip" href="#main">Skip to main content</a>
+<header><div class="wrap"><div class="eyebrow">Accessibility checker</div><h1>A11y Steroid</h1><p>Check WCAG colour contrast, get accessible palette fixes, work an ARIA checklist, and audit heading order in pasted HTML.</p></div></header>
+<main id="main"><div class="wrap">
+<div class="toolbar" role="group" aria-label="Data actions">
+<button type="button" id="btnSample" class="secondary">Load sample</button>
+<button type="button" id="btnExport" class="secondary">Export JSON</button>
+<label class="btn secondary shrink" style="margin:0">Import JSON<input id="fileImport" type="file" accept="application/json,.json" hidden></label>
+<button type="button" id="btnReset" class="danger">Reset saved data</button>
+<span id="status" role="status" aria-live="polite" class="muted small"></span></div>
+
+<div class="grid">
+<section class="card" aria-labelledby="h-contrast"><h2 id="h-contrast">Contrast checker</h2><p class="muted small">WCAG 2.x relative-luminance maths, computed exactly.</p>
+<div class="row"><div><label for="fg">Text colour</label><input id="fg" type="color" value="#777777"></div>
+<div><label for="bg">Background</label><input id="bg" type="color" value="#ffffff"></div></div>
+<div class="row"><div><label for="fgHex">Text hex</label><input id="fgHex" value="#777777" pattern="#[0-9a-fA-F]{6}"></div>
+<div><label for="bgHex">Background hex</label><input id="bgHex" value="#ffffff"></div></div>
+<div id="swatch" style="margin-top:16px;border-radius:12px;padding:22px;border:1px solid var(--line)"><strong style="font-size:20px">Large text sample</strong><br><span>Normal body text sample — the quick brown fox.</span></div>
+<div class="kpis"><div class="kpi"><b id="ratio">–</b><span>contrast ratio</span></div><div class="kpi"><b id="aaN">–</b><span>AA normal (4.5)</span></div><div class="kpi"><b id="aaL">–</b><span>AA large (3.0)</span></div><div class="kpi"><b id="aaaN">–</b><span>AAA normal (7.0)</span></div></div>
+<h3>Palette fix suggestions</h3><p class="small muted">Nearest shades of your text colour that reach AA for normal text. Click to apply.</p><div id="fixes" class="row"></div>
+</section>
+<section class="card" aria-labelledby="h-head"><h2 id="h-head">Heading-order audit</h2><p class="muted small">Paste HTML markup; only heading tags are read, nothing is executed.</p>
+<label for="htmlIn">HTML to audit</label><textarea id="htmlIn" class="code" rows="9"></textarea>
+<div class="toolbar"><button type="button" id="btnAudit">Audit headings</button><button type="button" id="btnCopyReport" class="secondary">Copy report</button></div>
+<div id="auditOut" aria-live="polite"></div>
+</section>
+<section class="card" aria-labelledby="h-check"><h2 id="h-check">ARIA &amp; semantics checklist</h2><p class="muted small">Tick items as you verify them in your project. Progress is saved locally.</p>
+<div class="kpis"><div class="kpi"><b id="checkScore">0%</b><span>checklist complete</span></div></div>
+<div class="bar" aria-hidden="true"><i id="checkBar" style="width:0%"></i></div>
+<div id="checklist"></div>
+</section></div>
+
+</div></main>
+<footer><div class="wrap">Runs entirely in your browser. Your data stays in local storage on this device; export a JSON backup before clearing browser data. Automated checks catch common issues; they do not replace testing with keyboard and screen-reader users.</div></footer>
+<script id="logic">
+
+const Logic=(()=>{
+function hexToRgb(hex){const m=String(hex).trim().match(/^#?([0-9a-f]{6})$/i);if(!m)return null;const n=parseInt(m[1],16);return{r:(n>>16)&255,g:(n>>8)&255,b:n&255}}
+function rgbToHex(c){return '#'+[c.r,c.g,c.b].map(v=>Math.round(Math.min(255,Math.max(0,v))).toString(16).padStart(2,'0')).join('')}
+function luminance(hex){const c=hexToRgb(hex);if(!c)return 0;const f=v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)};return 0.2126*f(c.r)+0.7152*f(c.g)+0.0722*f(c.b)}
+function contrastRatio(a,b){const l1=luminance(a),l2=luminance(b);const hi=Math.max(l1,l2),lo=Math.min(l1,l2);return (hi+0.05)/(lo+0.05)}
+function verdict(ratio){return{aaNormal:ratio>=4.5,aaLarge:ratio>=3,aaaNormal:ratio>=7,aaaLarge:ratio>=4.5,grade:ratio>=7?'AAA':ratio>=4.5?'AA':ratio>=3?'AA large only':'Fail'}}
+function shade(hex,factor){const c=hexToRgb(hex);if(!c)return hex;const t=factor<0?0:255,p=Math.abs(factor);return rgbToHex({r:c.r+(t-c.r)*p,g:c.g+(t-c.g)*p,b:c.b+(t-c.b)*p})}
+function suggestFixes(fg,bg,target=4.5){if(contrastRatio(fg,bg)>=target)return[{hex:fg,ratio:contrastRatio(fg,bg),note:'Already passes'}];
+ const out=[];for(const dir of[-1,1]){for(let i=1;i<=20;i++){const hex=shade(fg,dir*i*0.05);const r=contrastRatio(hex,bg);if(r>=target){out.push({hex,ratio:r,note:dir<0?'Darker shade':'Lighter shade'});break}}}
+ return out.sort((a,b)=>a.ratio-b.ratio)}
+function parseHeadings(html){const out=[];const re=/<h([1-6])\b[^>]*>([\s\S]*?)<\/h\1>/gi;let m;while((m=re.exec(String(html)))){out.push({level:Number(m[1]),text:m[2].replace(/<[^>]+>/g,'').trim()})}return out}
+function auditHeadings(html){const hs=parseHeadings(html),issues=[];
+ if(!hs.length)issues.push({severity:'error',message:'No headings found. Pages need a heading outline.'});
+ const h1=hs.filter(h=>h.level===1).length;
+ if(hs.length&&h1===0)issues.push({severity:'error',message:'Missing h1 — add exactly one top-level heading.'});
+ if(h1>1)issues.push({severity:'warning',message:`${h1} h1 elements found — usually one h1 per page is clearest.`});
+ hs.forEach((h,i)=>{if(!h.text)issues.push({severity:'error',message:`Empty h${h.level} at position ${i+1}.`});
+  if(i>0&&h.level>hs[i-1].level+1)issues.push({severity:'error',message:`Skipped level: h${hs[i-1].level} → h${h.level} ("${h.text||'empty'}").`})});
+ return{headings:hs,issues,ok:!issues.some(i=>i.severity==='error')}}
+const CHECKLIST=[
+ ['Images','Every informative image has meaningful alt text; decorative images use empty alt.'],
+ ['Labels','Every input has a visible label connected with for/id, not placeholder-only.'],
+ ['Keyboard','All interactive elements are reachable and operable by keyboard alone.'],
+ ['Focus','Focus is clearly visible and moves in a logical order; no keyboard traps.'],
+ ['Semantics','Buttons are <button>, links are <a href>, landmarks (header/main/footer) are used.'],
+ ['ARIA','ARIA roles/states are only added where native semantics fall short, and stay in sync.'],
+ ['Names','Icon-only controls have an accessible name (aria-label or visible text).'],
+ ['Errors','Form errors are described in text, linked to fields, and announced politely.'],
+ ['Motion','Animation respects prefers-reduced-motion and nothing flashes more than 3×/second.'],
+ ['Target size','Touch targets are at least about 44×44 px with enough spacing.'],
+ ['Language','The page declares lang, and language changes are marked.'],
+ ['Contrast','Text and essential UI boundaries meet AA contrast (check above).']];
+function checklistScore(checked,total){return total?Math.round(100*checked/total):0}
+const SAMPLE_HTML='<h1>Our product</h1>\n<p>Intro</p>\n<h3>Features</h3>\n<h2>Pricing</h2>\n<h2></h2>\n<h4>Enterprise</h4>';
+return{hexToRgb,rgbToHex,luminance,contrastRatio,verdict,shade,suggestFixes,parseHeadings,auditHeadings,CHECKLIST,checklistScore,SAMPLE_HTML};
+})();
+
+</script>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function setStatus(m){$('#status').textContent=m}
+function download(name,text,type='text/plain'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)}
+async function copyText(t){try{await navigator.clipboard.writeText(t);setStatus('Copied to clipboard.')}catch(e){setStatus('Copy failed — select the text and copy manually.')}}
+
+const KEY='a11y-steroid-v1';let state=Object.assign({fg:'#777777',bg:'#ffffff',html:Logic.SAMPLE_HTML,checked:[]},JSON.parse(localStorage.getItem(KEY)||'null'));
+function save(){localStorage.setItem(KEY,JSON.stringify(state))}
+function renderContrast(){const r=Logic.contrastRatio(state.fg,state.bg),v=Logic.verdict(r);
+ $('#fg').value=state.fg;$('#bg').value=state.bg;$('#fgHex').value=state.fg;$('#bgHex').value=state.bg;
+ const sw=$('#swatch');sw.style.background=state.bg;sw.style.color=state.fg;
+ $('#ratio').textContent=r.toFixed(2)+':1';
+ const set=(id,ok)=>{const e=$(id);e.textContent=ok?'Pass':'Fail';e.style.color=ok?'var(--ok)':'var(--bad)'};
+ set('#aaN',v.aaNormal);set('#aaL',v.aaLarge);set('#aaaN',v.aaaNormal);
+ $('#fixes').innerHTML=Logic.suggestFixes(state.fg,state.bg).map(f=>`<button type="button" class="secondary" data-fix="${f.hex}"><span style="display:inline-block;width:16px;height:16px;border-radius:4px;background:${f.hex};border:1px solid #999"></span> ${f.hex} · ${f.ratio.toFixed(2)}:1<br><span class="small muted">${f.note}</span></button>`).join('')||'<p class="small">No shade reaches AA on this background — change the background too.</p>';
+ $$('#fixes button').forEach(b=>b.onclick=()=>{state.fg=b.dataset.fix;save();renderContrast();setStatus('Applied '+state.fg)});
+ save()}
+['fg','bg'].forEach(id=>$('#'+id).addEventListener('input',e=>{state[id]=e.target.value;renderContrast()}));
+[['fgHex','fg'],['bgHex','bg']].forEach(([id,k])=>$('#'+id).addEventListener('change',e=>{if(Logic.hexToRgb(e.target.value)){state[k]=e.target.value;renderContrast()}else setStatus('Enter a hex colour like #1a2b3c.')}));
+let lastReport='';
+function renderAudit(){state.html=$('#htmlIn').value;const a=Logic.auditHeadings(state.html);
+ lastReport='Heading audit: '+(a.ok?'OK':'issues found')+'\n'+a.headings.map(h=>'  '+'  '.repeat(h.level-1)+'h'+h.level+' '+(h.text||'(empty)')).join('\n')+'\n'+a.issues.map(i=>'- ['+i.severity+'] '+i.message).join('\n');
+ $('#auditOut').innerHTML=`<p><span class="pill ${a.ok?'ok':'bad'}">${a.ok?'No errors':'Errors found'}</span> <span class="pill">${a.headings.length} headings</span></p>`+
+  (a.headings.length?'<ol>'+a.headings.map(h=>`<li style="margin-left:${(h.level-1)*18}px"><strong>h${h.level}</strong> ${esc(h.text||'(empty)')}</li>`).join('')+'</ol>':'')+
+  (a.issues.length?'<ul>'+a.issues.map(i=>`<li><span class="pill ${i.severity==='error'?'bad':'warn'}">${i.severity}</span> ${esc(i.message)}</li>`).join('')+'</ul>':'<p class="muted">Clean outline. Nice.</p>');
+ save()}
+$('#btnAudit').onclick=renderAudit;$('#htmlIn').addEventListener('input',renderAudit);
+$('#btnCopyReport').onclick=()=>copyText(lastReport);
+function renderChecklist(){$('#checklist').innerHTML=Logic.CHECKLIST.map((c,i)=>`<label class="check"><input type="checkbox" data-i="${i}" ${state.checked.includes(i)?'checked':''}><span><strong>${c[0]}.</strong> ${esc(c[1])}</span></label>`).join('');
+ $$('#checklist input').forEach(cb=>cb.onchange=()=>{const i=Number(cb.dataset.i);state.checked=cb.checked?[...new Set([...state.checked,i])]:state.checked.filter(x=>x!==i);save();renderScore()});renderScore()}
+function renderScore(){const s=Logic.checklistScore(state.checked.length,Logic.CHECKLIST.length);$('#checkScore').textContent=s+'%';$('#checkBar').style.width=s+'%'}
+$('#btnSample').onclick=()=>{state={fg:'#777777',bg:'#ffffff',html:Logic.SAMPLE_HTML,checked:[0,1,4]};$('#htmlIn').value=state.html;renderContrast();renderAudit();renderChecklist();setStatus('Sample loaded — note the failing contrast and skipped heading.')};
+$('#btnExport').onclick=()=>download('a11y-steroid.json',JSON.stringify(state,null,2),'application/json');
+$('#fileImport').onchange=async e=>{try{state=Object.assign(state,JSON.parse(await e.target.files[0].text()));$('#htmlIn').value=state.html;renderContrast();renderAudit();renderChecklist();setStatus('Imported.')}catch(_){setStatus('Import failed: invalid JSON.')}};
+$('#btnReset').onclick=()=>{localStorage.removeItem(KEY);state={fg:'#111827',bg:'#ffffff',html:'<h1>Title</h1>\n<h2>Section</h2>',checked:[]};$('#htmlIn').value=state.html;renderContrast();renderAudit();renderChecklist();setStatus('Reset.')};
+$('#htmlIn').value=state.html;renderContrast();renderAudit();renderChecklist();
+
+</script></body></html>
