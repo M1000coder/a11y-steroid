@@ -2,7 +2,10 @@
 
 ![A11y Steroid hero](assets/hero.svg)
 
-**Contrast, palette fixes, ARIA checklist and heading audit**
+**Your brand colour may be failing WCAG. Find out, and get a colour that passes.**
+
+> Proof: exact contrast maths, one-click replacement colours that pass, an ARIA checklist score and a heading-order audit of pasted HTML.
+> **Try it: open `index.html`, enter your text/background colours, apply the fix.**
 
 Check WCAG colour contrast, get accessible palette fixes, work an ARIA checklist, and audit heading order in pasted HTML.
 
